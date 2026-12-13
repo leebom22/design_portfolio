@@ -258,7 +258,8 @@
 .case-rank-label { font-weight: 700; font-size: 17px; }
 .case-rank-v { font-family: var(--font-display); font-size: 32px; }
 
-.case-ext { margin: 0; display: block; }
+/* A link out sits centred under the content, not on the reading column's edge */
+.case-section > .case-ext { grid-column: wide; margin: var(--s2) 0 0; display: flex; justify-content: center; }
 
 /* ---------- Narrow screens: one column ---------- */
 @media (max-width: 960px) {

@@ -1,10 +1,8 @@
 import {useEffect, useRef, useState} from 'react'
 import {Link, useNavigate} from 'react-router-dom'
 import {nav} from '../shell/routes'
-import {useSound} from '../shell/sound'
 import {BEAT, prefersReducedMotion} from '../system/motion'
 import type {BassScene} from './bass/scene'
-import {playString} from './bass/audio'
 import './hero.css'
 
 /**
@@ -44,8 +42,6 @@ export default function Hero() {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [hot, setHot] = useState(-1)
   const navigate = useNavigate()
-  const {on: soundOn} = useSound()
-  const soundRef = useRef(soundOn); soundRef.current = soundOn
   const leaving = useRef(false)
 
   const go = (i: number) => {
@@ -70,7 +66,7 @@ export default function Hero() {
       reduced: prefersReducedMotion(),
       onHover: hover,
       onPick: go,
-      onPluck: (i, force, chosen) => { if (soundRef.current) playString(i, force, chosen); if (chosen || force > .04) ring() },
+      onPluck: (_i, force, chosen) => { if (chosen || force > .04) ring() },
     })).then(scene => {
       if (cancelled) { scene.dispose(); return }
       bassRef.current = scene; setState('ready')
@@ -113,7 +109,7 @@ export default function Hero() {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
     e.preventDefault()
     if (bassRef.current) bassRef.current.pluck(i)
-    else { if (soundRef.current) playString(i, .12, true); ring() }
+    else ring()
     go(i)
   }
 

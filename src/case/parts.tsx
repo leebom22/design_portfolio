@@ -370,7 +370,7 @@ export function Personas({items, avatars, caption}: {items: {name: string; line:
 }
 
 export function ExternalLink({href, children}: {href: string; children: ReactNode}) {
-  return <p className="case-text case-ext"><a className="case-btn" href={href} target="_blank" rel="noreferrer">{children} ↗</a></p>
+  return <p className="case-ext"><a className="case-btn" href={href} target="_blank" rel="noreferrer">{children} ↗</a></p>
 }
 
 /* ---------------------------------------------------------------- Ending */

@@ -10,7 +10,7 @@ export type BassOptions = {
   onHover?: (i: number) => void
   /** A string was pulled and released: choose its page. */
   onPick?: (i: number) => void
-  /** Any pluck or strum, for sound. `chosen` is true for a pluck that picks a page. */
+  /** Any pluck or strum. `chosen` is true for a pluck that picks a page. */
   onPluck?: (i: number, force: number, chosen: boolean) => void
   reduced?: boolean
 }

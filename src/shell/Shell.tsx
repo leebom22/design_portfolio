@@ -1,7 +1,6 @@
 import {Navigate, Route, Routes, useParams} from 'react-router-dom'
 import Header from './Header'
 import TapeCut from './TapeCut'
-import {SoundProvider} from './sound'
 import {sideA} from './routes'
 import Placeholder from '../pages/Placeholder'
 import Home from '../home/Home'
@@ -36,7 +35,7 @@ function CaseStudy() {
 }
 
 export default function Shell() {
-  return <SoundProvider>
+  return <>
     <a className="skip-link site" href="#content" onClick={e => { e.preventDefault(); document.getElementById('content')?.focus() }}>Skip to content</a>
     <Header/>
     <main id="content" tabIndex={-1} className="shell-main">
@@ -54,5 +53,5 @@ export default function Shell() {
       </Routes>
     </main>
     <TapeCut/>
-  </SoundProvider>
+  </>
 }

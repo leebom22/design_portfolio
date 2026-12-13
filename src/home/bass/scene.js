@@ -79,6 +79,45 @@ function normalTex(w, h, height, strength) {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; return t
 }
 
+/**
+ * Draw calls: the parts that never move on their own (frets, screws, tuners, saddles...) are
+ * merged into one mesh per material, so the bass costs about 20 draws a pass instead of about 160.
+ * Strings and anything transparent stay separate, since they change or need sorting.
+ */
+function mergeStatic(root, keep) {
+  root.updateMatrixWorld(true)
+  const toRoot = new THREE.Matrix4().copy(root.matrixWorld).invert(), m4 = new THREE.Matrix4()
+  const byMat = new Map()
+  root.traverse(o => {
+    if (!o.isMesh || keep.has(o) || Array.isArray(o.material) || o.material.transparent) return
+    if (!byMat.has(o.material)) byMat.set(o.material, [])
+    byMat.get(o.material).push(o)
+  })
+  for (const [mat, meshes] of byMat) {
+    if (meshes.length < 2) continue
+    const parts = meshes.map(o => {
+      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()
+      g.applyMatrix4(m4.multiplyMatrices(toRoot, o.matrixWorld))
+      return g
+    })
+    if (!parts.every(g => g.attributes.position && g.attributes.normal && g.attributes.uv)) continue
+    const count = parts.reduce((n, g) => n + g.attributes.position.count, 0)
+    const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), uv = new Float32Array(count * 2)
+    let k = 0
+    for (const g of parts) {
+      pos.set(g.attributes.position.array, k * 3); nor.set(g.attributes.normal.array, k * 3); uv.set(g.attributes.uv.array, k * 2)
+      k += g.attributes.position.count; g.dispose()
+    }
+    const merged = new THREE.BufferGeometry()
+    merged.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+    merged.setAttribute('normal', new THREE.BufferAttribute(nor, 3))
+    merged.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+    merged.computeBoundingSphere()
+    meshes.forEach(o => o.parent.remove(o))
+    const mesh = new THREE.Mesh(merged, mat); mesh.castShadow = mesh.receiveShadow = true; root.add(mesh)
+  }
+}
+
 export async function createBassScene(container, opts) {
   const {leaders, getRows, onHover = () => {}, onPick = () => {}, onPluck = () => {}, reduced = false} = opts
 
@@ -88,9 +127,13 @@ export async function createBassScene(container, opts) {
      the resolution steps down (see governor below). */
   const dense = window.devicePixelRatio >= 1.5
   const tiers = dense ? [1.5, 1.25, 1] : [1, .85]
+  /* Pixel budget: start at the sharpest step that keeps the canvas under about 2.2 million pixels
+     (a 1440 x 900 window on a 2x screen starts at 1.25x) */
+  const cssArea = window.innerWidth * window.innerHeight
   let tier = 0
+  while (tier < tiers.length - 1 && cssArea * Math.min(window.devicePixelRatio, tiers[tier]) ** 2 > 2.2e6) tier++
   const renderer = new THREE.WebGLRenderer({antialias: !dense, alpha: true, powerPreference: 'high-performance'})
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, tiers[0]))
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, tiers[tier]))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.1
   renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -295,6 +338,7 @@ export async function createBassScene(container, opts) {
   }
 
   bass.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true } })
+  mergeStatic(bass, new Set(strings.map(s => s.m)))
 
   /* Static pass, drawn only while a pluck is breaking up the picture */
   const rt = new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType, samples: dense ? 0 : 4})
@@ -430,13 +474,13 @@ export async function createBassScene(container, opts) {
 
   /* Loop: runs only while the hero is on screen and the tab is visible */
   const started = performance.now(); let raf = 0, running = false, frame = 0, lastDraw = 0
-  /* Governor: if the average frame takes longer than 22 ms over a second, drop one resolution step. */
+  /* Governor: if frames average longer than 19 ms (under about 52 a second), drop one resolution step. */
   const times = []; let settleUntil = performance.now() + 1500
   function govern(now, dt) {
     if (now < settleUntil || dt > 250) return
     times.push(dt); if (times.length < 45) return
     const avg = times.reduce((a, b) => a + b, 0) / times.length; times.length = 0
-    if (avg > 22 && tier < tiers.length - 1) {
+    if (avg > 19 && tier < tiers.length - 1) {
       tier++; renderer.setPixelRatio(Math.min(window.devicePixelRatio, tiers[tier])); layout()
       settleUntil = now + 1000
     }
@@ -465,12 +509,17 @@ export async function createBassScene(container, opts) {
     } else renderer.render(scene, camera)
     bass.updateMatrixWorld(); updateSegs(); placeLeaders(getRows())
   }
-  /* Never more than about 60 frames a second, even on 120 Hz screens */
+  /* Never more than about 60 frames a second, even on 120 Hz screens. While nothing is happening
+     (no pointer, scroll or ringing string for two seconds) the slow float draws at 30. */
+  let lastActive = performance.now()
+  const wake = () => { lastActive = performance.now() }
+  window.addEventListener('pointermove', wake, {passive: true}); window.addEventListener('scroll', wake, {passive: true})
   const loop = now => {
     raf = requestAnimationFrame(loop)
-    if (now - lastDraw < 15) return
+    const busy = now - lastActive < 2000 || now - glitchT0 < 800 || strings.some(s => s.mode !== 'rest')
+    if (now - lastDraw < (busy ? 15 : 31)) return
     const dt = now - lastDraw; lastDraw = now
-    draw(now); govern(now, dt)
+    draw(now); if (busy) govern(now, dt)
   }
   const start = () => { if (!running) { running = true; lastDraw = performance.now(); times.length = 0; settleUntil = lastDraw + 1000; raf = requestAnimationFrame(loop) } }
   const stop = () => { running = false; cancelAnimationFrame(raf) }
@@ -492,6 +541,7 @@ export async function createBassScene(container, opts) {
       container.removeEventListener('pointerdown', down); container.removeEventListener('pointermove', move)
       container.removeEventListener('pointerup', up); container.removeEventListener('pointercancel', cancel); container.removeEventListener('pointerleave', leave)
       window.removeEventListener('pointermove', look2)
+      window.removeEventListener('pointermove', wake); window.removeEventListener('scroll', wake)
       scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose() })
       Object.values(M).forEach(m => m.dispose()); textures.forEach(t => t.dispose())
       quad.geometry.dispose(); quadMat.dispose(); rt.dispose(); scene.environment?.dispose()

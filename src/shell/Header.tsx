@@ -1,7 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
 import {Link, useLocation} from 'react-router-dom'
 import {nav, sectionFor, surfaceFor} from './routes'
-import {useSound} from './sound'
 import Star from './Star'
 
 /**
@@ -12,7 +11,6 @@ export default function Header() {
   const {pathname} = useLocation()
   const surface = surfaceFor(pathname)
   const current = sectionFor(pathname)
-  const {on, toggle} = useSound()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -43,12 +41,6 @@ export default function Header() {
     }
   }, [open])
 
-  const soundButton = (pathname === '/' || pathname === '/work') &&
-    <button type="button" className="hd-sound t-small" aria-pressed={on} onClick={toggle}>
-      <span className="hd-sound-bars" aria-hidden="true"><i/><i/><i/></span>
-      {on ? 'Sound on' : 'Sound off'}
-    </button>
-
   return <header className={`hd surface-${open ? "black" : surface} ${scrolled ? "is-scrolled" : ""} ${open ? "is-open" : ""}`}>
     <Link to="/" className="hd-brand" aria-label="Bomyung Lee, home">Bomyung Lee</Link>
 
@@ -56,11 +48,9 @@ export default function Header() {
       {nav.map(n => <Link key={n.to} to={n.to} className="hd-link t-small" aria-current={current === n.to ? 'page' : undefined}>
         {current === n.to && <Star size={10} className="hd-star"/>}{n.label}
       </Link>)}
-      {soundButton}
     </nav>
 
     <div className="hd-phone">
-      {soundButton}
       <button ref={menuButton} type="button" className="hd-menu-btn t-small" aria-expanded={open} aria-controls="phone-menu" onClick={() => setOpen(v => !v)}>
         {open ? 'Close' : 'Menu'}
       </button>
