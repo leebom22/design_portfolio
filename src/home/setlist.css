@@ -1,0 +1,96 @@
+/* Setlist: tour-poster rows on black. Tokens only. */
+.setlist { padding: var(--s4) var(--gutter) var(--s8); font-family: var(--font-text); }
+.setlist-inner { max-width: var(--content); margin: 0 auto; }
+.setlist-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); align-items: end; margin-bottom: var(--s6); }
+.setlist-intro { max-width: 26ch; justify-self: end; }
+
+.setlist-side + .setlist-side { margin-top: var(--s6); }
+.setlist-side-name { margin: 0 0 var(--s2); font-weight: 500; }
+.setlist-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.setlist-rows li { border-bottom: 1px solid var(--rule); overflow: hidden; }
+
+.setlist-row { display: block; color: inherit; text-decoration: none; position: relative;
+  transition: background-color var(--beat-1-16) var(--ease-out), color var(--beat-1-16) var(--ease-out); }
+.setlist-print { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.35fr) minmax(0, .7fr); gap: var(--s4); align-items: baseline;
+  padding: var(--s3) var(--s2); }
+.side-B .setlist-print { padding-block: var(--s2); }
+.setlist-name { white-space: nowrap; line-height: 1.3; padding-bottom: 2px; }
+.setlist-line { color: var(--quiet); max-width: 44ch; transition: color var(--beat-1-16) var(--ease-out); }
+.setlist-meta { color: var(--quiet); text-align: right; transition: color var(--beat-1-16) var(--ease-out); }
+.setlist-role { color: var(--ink); font-weight: 600; }
+.setlist-thumb { display: none; }
+
+/* Hover and focus: the row turns red, on the 1/16 beat */
+.setlist-row.is-hot, .setlist-row:focus-visible { background: var(--red); color: var(--white); outline: none; }
+.setlist-row.is-hot .setlist-line, .setlist-row.is-hot .setlist-meta,
+.setlist-row:focus-visible .setlist-line, .setlist-row:focus-visible .setlist-meta { color: var(--white); }
+
+/* Rows print in from below their rule, one sixteenth apart */
+.motion-ok .setlist-sides:not(.is-in) .setlist-print { transform: translateY(105%); }
+.motion-ok .setlist-sides .setlist-print { transition: transform var(--beat-1) var(--ease-pluck) calc(var(--n) * var(--beat-1-16)); }
+
+/* Floating cover that trails the pointer */
+.setlist-float { position: fixed; left: 0; top: 0; z-index: 90; width: clamp(240px, 24vw, 360px); pointer-events: none; opacity: 0;
+  transition: opacity var(--beat-1-16) var(--ease-out); will-change: transform; }
+.setlist-float.is-on { opacity: 1; }
+.setlist-float-art { overflow: hidden; background: var(--img-bg); box-shadow: 0 0 0 1px var(--rule); animation: jitter var(--beat-1-8) steps(1, end) 1; }
+.setlist-float-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.setlist-float-art .case-poster { height: 100%; aspect-ratio: auto; padding: 24px; }
+.setlist-float-art .case-poster-line { font-size: clamp(28px, 3vw, 44px); }
+
+/* Logos sit whole on a plain panel instead of being cropped */
+.setlist-float-art img.is-logo, .setlist-thumb img.is-logo { object-fit: contain; padding: 12%; }
+img.is-logo.on-white { background: var(--white); }
+img.is-logo.on-black { background: var(--black); }
+
+/* The row is plucked: a burst of static over the red, and the line rings out side to side */
+.setlist-row::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.2 -0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light; }
+.motion-ok .setlist-row.is-hot::after, .motion-ok .setlist-row:focus-visible::after { animation: row-static var(--beat-1) steps(6, end) 1 forwards; }
+.motion-ok .setlist-row.is-hot .setlist-print, .motion-ok .setlist-row:focus-visible .setlist-print { animation: row-ring var(--beat-1-4) linear 1; }
+.motion-ok .setlist-row.is-hot .setlist-name, .motion-ok .setlist-row:focus-visible .setlist-name { animation: row-misregister var(--beat-1-8) steps(2, end) 1; }
+@keyframes row-static {
+  0%   { opacity: 0; background-position: 0 0; }
+  12%  { opacity: 1; background-position: 41px -23px; }
+  30%  { opacity: .8; background-position: -27px 52px; }
+  55%  { opacity: .5; background-position: 63px 18px; }
+  100% { opacity: .22; background-position: 12px -40px; }
+}
+@keyframes row-ring {
+  0%   { translate: 0 0; }
+  10%  { translate: -5px 0; }
+  22%  { translate: 4px 0; }
+  36%  { translate: -3px 0; }
+  50%  { translate: 2px 0; }
+  66%  { translate: -1px 0; }
+  82%  { translate: 1px 0; }
+  100% { translate: 0 0; }
+}
+@keyframes row-misregister {
+  0%   { text-shadow: -3px 0 var(--black), 3px 0 var(--white); }
+  100% { text-shadow: none; }
+}
+
+/* Touch screens: no floating cover; each row carries its own small cover */
+@media (hover: none), (max-width: 760px) {
+  .setlist-float { display: none; }
+  .setlist-print { grid-template-columns: minmax(0, 1fr) 96px; grid-template-areas: 'name thumb' 'line thumb' 'meta thumb'; gap: 4px var(--s3); align-items: start; padding: var(--s3) 0; }
+  .side-B .setlist-print { padding-block: var(--s2); }
+  .setlist-name { grid-area: name; white-space: normal; line-height: 1.2; }
+  .setlist-line { grid-area: line; }
+  .setlist-meta { grid-area: meta; text-align: left; }
+  .setlist-meta br { display: none; }
+  .setlist-meta .setlist-role::before { content: ', '; color: var(--quiet); font-weight: 400; }
+  .setlist-thumb { grid-area: thumb; display: block; width: 96px; aspect-ratio: 1; overflow: hidden; background: var(--img-bg); }
+  .setlist-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .setlist-thumb .case-poster { height: 100%; aspect-ratio: auto; padding: 10px; }
+  .setlist-thumb .case-poster-line { font-size: 15px; }
+  .setlist-head { grid-template-columns: minmax(0, 1fr); }
+  .setlist-intro { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .setlist-print { transition: none !important; transform: none !important; animation: none !important; }
+  .setlist-row::after, .setlist-name { animation: none !important; }
+  .setlist-float-art { animation: none; }
+}

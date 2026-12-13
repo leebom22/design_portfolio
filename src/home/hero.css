@@ -1,0 +1,148 @@
+/* Hero as a gig poster on creased black paper.
+   Composition: an X. The name runs top left to bottom right (white "Bomyung", red "Lee"),
+   the bass runs bottom left to top right. Who she is sits in the margins like poster small print.
+   Layers, back to front: paper, halftone, name, bass, print, reticle, film. Tokens only. */
+.hero {
+  --w1: min(13.2vw, 22svh);
+  --w2: min(16vw, 26svh);
+  --top: calc(64px + var(--s5));
+  position: relative; height: 100svh; min-height: 700px; overflow: hidden; isolation: isolate;
+  color: var(--ink); background: var(--black);
+}
+.hero-defs { position: absolute; width: 0; height: 0; }
+
+/* Paper: scanned, creased, rubbed. It weaves a pixel now and then, like film in a gate. */
+.hero-paper { position: absolute; inset: -12px; z-index: 0; background: url('/hero/paper.webp') center / cover; }
+.hero-dots { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .45;
+  background: radial-gradient(circle, color-mix(in srgb, var(--red) 75%, transparent) 1.3px, transparent 1.9px) 0 0 / 7px 7px;
+  -webkit-mask-image: radial-gradient(34% 44% at 22% 84%, #000 0%, transparent 100%); mask-image: radial-gradient(34% 44% at 22% 84%, #000 0%, transparent 100%); }
+
+/* Name: crisp type with a smeared echo under it, slanted forward */
+.hero-name { position: absolute; inset: 0; z-index: 1; margin: 0; pointer-events: none; font-weight: 400; }
+.hero-word { position: absolute; font-family: var(--font-display); line-height: 1; white-space: nowrap; transform: skewX(-8deg); transform-origin: 0 100%; }
+.hero-w1 { left: var(--gutter); top: var(--top); font-size: var(--w1); color: var(--ink); }
+.hero-w2 { right: calc(var(--gutter) + .05em); bottom: calc(var(--s2) + var(--w2) * .13); font-size: var(--w2); color: var(--red); }
+.hero-crisp { position: relative; display: block; }
+.hero-echo { position: absolute; left: 0; top: 0; filter: url(#hero-smear); }
+.hero-echo-1 { transform: translate(.05em, .13em); opacity: .55; }
+.hero-echo-2 { transform: translate(-.04em, .27em); opacity: .22; }
+.hero-w2 .hero-echo-1 { opacity: .7; }
+
+/* When a string is plucked the echo rings side to side and dies away */
+.hero-name.is-ringing .hero-echo-1 { animation: echo-ring calc(var(--beat-1) * 1.6) linear 1; }
+.hero-name.is-ringing .hero-echo-2 { animation: echo-ring calc(var(--beat-1) * 1.6) linear 1 reverse; }
+.hero-name.is-ringing .hero-crisp { animation: crisp-ring var(--beat-1-4) linear 1; }
+@keyframes echo-ring {
+  0% { translate: 0 0; } 8% { translate: .14em 0; } 18% { translate: -.11em 0; } 30% { translate: .08em 0; }
+  44% { translate: -.05em 0; } 60% { translate: .03em 0; } 78% { translate: -.015em 0; } 100% { translate: 0 0; }
+}
+@keyframes crisp-ring { 0%, 100% { translate: 0 0; } 20% { translate: -4px 0; } 45% { translate: 3px 0; } 70% { translate: -1px 0; } }
+
+/* Bass and its leader lines */
+.hero-stage { position: absolute; inset: 0; z-index: 2; touch-action: pan-y; }
+.hero-stage canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity var(--beat-1) var(--ease-out); }
+.hero.is-ready .hero-stage canvas { opacity: 1; }
+.hero-stage.is-on-string { cursor: grab; }
+.hero-stage.is-dragging { cursor: grabbing; }
+.hero.has-reticle .hero-stage { cursor: none; }
+.hero-leaders { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+.hero-leaders path { fill: none; stroke: color-mix(in srgb, var(--white) 38%, transparent); stroke-width: 1; }
+.hero-leaders circle { fill: var(--red); }
+.hero-leaders .is-hot path { stroke: var(--red); }
+
+/* Print: the small type around the sheet */
+.hero-print { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.hero-print > *, .hero-index a { pointer-events: auto; }
+.hero-role { position: absolute; margin: 0; left: calc(var(--gutter) + var(--w1) * .12); top: calc(var(--top) + var(--w1) * 1.17);
+  font-size: clamp(22px, 2.3vw, 34px); font-weight: 500; font-style: normal; color: var(--red); transform: skewX(-12deg); letter-spacing: -.01em; pointer-events: none; }
+/* The statement starts on the same left edge as "product designer": white, with the three strengths in red. */
+.hero-line { position: absolute; margin: 0; left: calc(var(--gutter) + var(--w1) * .12); top: calc(var(--top) + var(--w1) * 1.62); width: min(32ch, 36vw);
+  font-size: clamp(16px, 1.3vw, 20px); line-height: 1.5; font-weight: 500; color: var(--white); pointer-events: none;
+  text-shadow: 0 1px 14px var(--black), 0 0 2px var(--black); text-wrap: pretty; }
+.hero-line b { color: var(--red-lit); font-weight: 700; }
+.hero-note-tr { position: absolute; margin: 0; right: var(--gutter); top: var(--top); text-align: right; pointer-events: none;
+  font-size: 15px; line-height: 1.35; font-weight: 600; letter-spacing: .01em; color: var(--ink); }
+.hero-side { position: absolute; top: 50%; margin: 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600;
+  color: var(--quiet); writing-mode: vertical-rl; white-space: nowrap; pointer-events: none; }
+.hero-side-l { left: calc(var(--gutter) / 2); transform: translate(-50%, -50%) rotate(180deg); }
+.hero-side-r { right: calc(var(--gutter) / 2); transform: translate(50%, -50%); color: var(--red); }
+
+/* Sparkles, twinkling slowly */
+.hero-spark { position: absolute; pointer-events: none; fill: var(--ink); }
+.hero-spark-1 { width: clamp(36px, 4.2vw, 64px); right: 45%; top: 61%; }
+.hero-spark-2 { width: clamp(20px, 2.2vw, 34px); right: 22.5%; top: 28%; fill: var(--red); }
+.hero-spark-3 { width: clamp(18px, 1.8vw, 28px); left: 47%; top: 86%; fill: var(--red); }
+.motion-ok .hero-spark { animation: twinkle calc(var(--beat-1) * 8) ease-in-out infinite; }
+.motion-ok .hero-spark-2 { animation-delay: calc(var(--beat-1) * -3); }
+.motion-ok .hero-spark-3 { animation-delay: calc(var(--beat-1) * -5); }
+@keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; } 50% { transform: scale(.72) rotate(18deg); opacity: .75; } }
+
+/* Line-up: the four strings as a poster list, right aligned against a rule */
+.hero-index { position: absolute; right: var(--gutter); top: 45%; width: 210px; }
+.hero-index-cap { margin: 0 0 var(--s1); text-align: right; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; color: var(--quiet); padding-right: 14px; }
+.hero-index ol { list-style: none; margin: 0; padding: 0 12px 0 0; border-right: 2px solid var(--ink); }
+.hero-row { display: flex; justify-content: flex-end; align-items: baseline; gap: var(--s1); padding: 3px 0; color: inherit; text-decoration: none;
+  font-size: 30px; line-height: 1.1; font-weight: 800; font-stretch: 72%; text-transform: uppercase; letter-spacing: .01em;
+  transition: color var(--beat-1-16) var(--ease-out); }
+.hero-row-note { font-family: var(--font-display); font-size: 16px; color: var(--red); min-width: 1.2em; text-align: right; }
+.hero-row:hover, .hero-row:focus-visible, .hero-row.is-hot { color: var(--red); }
+.hero-row:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+
+/* Reticle: a red crosshair that trails the pointer and locks onto a string */
+.hero-reticle { position: absolute; left: 0; top: 0; z-index: 5; width: 0; height: 0; pointer-events: none; }
+.hero-reticle svg { position: absolute; left: -80px; top: -80px; width: 160px; height: 160px; overflow: visible;
+  fill: none; stroke: var(--red); stroke-width: 2; transition: transform var(--beat-1-8) var(--ease-pluck); }
+.hero-reticle .thin { stroke-width: 1; opacity: .75; }
+.hero-reticle .dot { fill: var(--red); stroke: none; }
+.hero-reticle.is-locked svg { transform: scale(.62) rotate(45deg); }
+.hero-readout { position: absolute; left: 50px; top: 46px; white-space: nowrap; font-size: 11px; font-weight: 600; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--red); font-variant-numeric: tabular-nums; }
+
+/* Film: grain, dust, a scratch now and then, a soft flicker, and the dark edges of a projected frame */
+.hero-film { position: absolute; inset: 0; z-index: 6; pointer-events: none;
+  background: radial-gradient(125% 95% at 50% 48%, transparent 52%, color-mix(in srgb, var(--black) 82%, transparent) 100%); }
+.hero-film::before { content: ''; position: absolute; inset: -100%; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.8 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.hero-film::after { content: ''; position: absolute; inset: -12px; background: url('/hero/dust.webp') center / cover; mix-blend-mode: screen; opacity: .5; }
+.hero-scratch { position: absolute; top: 0; bottom: 0; left: 23%; width: 1px; opacity: 0;
+  background: linear-gradient(transparent 0%, color-mix(in srgb, var(--white) 55%, transparent) 30%, color-mix(in srgb, var(--white) 30%, transparent) 70%, transparent 100%); }
+.motion-ok .hero-film::before { animation: grain calc(var(--beat-1) * 2) steps(8) infinite; }
+.motion-ok .hero-paper, .motion-ok .hero-film::after { animation: weave calc(var(--beat-1) * 3) steps(1) infinite; }
+.motion-ok .hero-film { animation: flicker calc(var(--beat-1) * 7) steps(1) infinite; }
+.motion-ok .hero-scratch { animation: scratch calc(var(--beat-1) * 9) steps(1) infinite; }
+.motion-ok .hero-scratch-2 { animation-duration: calc(var(--beat-1) * 13); animation-delay: calc(var(--beat-1) * -4); }
+@keyframes grain {
+  0% { transform: translate(0, 0); } 12% { transform: translate(-6%, 4%); } 25% { transform: translate(5%, -7%); } 37% { transform: translate(-9%, -3%); }
+  50% { transform: translate(8%, 6%); } 62% { transform: translate(-3%, 9%); } 75% { transform: translate(7%, -2%); } 87% { transform: translate(-7%, -8%); }
+}
+@keyframes weave { 0% { transform: translate(0, 0); } 25% { transform: translate(1px, -1px); } 50% { transform: translate(-1px, 1px); } 75% { transform: translate(0, 1px); } }
+@keyframes flicker { 0%, 100% { opacity: 1; } 31% { opacity: .9; } 33% { opacity: 1; } 71% { opacity: .94; } 72% { opacity: 1; } }
+@keyframes scratch {
+  0%, 100% { opacity: 0; } 9% { opacity: .7; left: 23%; } 11% { opacity: 0; } 46% { opacity: .5; left: 64%; } 47% { opacity: .2; left: 64.3%; } 49% { opacity: 0; }
+  80% { opacity: .6; left: 41%; } 81% { opacity: 0; }
+}
+
+@media (max-width: 1100px) {
+  .hero-note-tr { display: none; }
+  .hero-line { width: min(31ch, 44vw); }
+}
+@media (max-width: 760px) {
+  .hero { --w1: calc((100vw - 2 * var(--gutter)) / 5.75); --w2: calc(var(--w1) * 2.1); --top: calc(64px + var(--s4)); min-height: 640px; }
+  .hero-w2 { bottom: auto; top: calc(var(--top) + var(--w1) * 1.18); }
+  .hero-w2 { right: var(--gutter); }
+  .hero-role { left: var(--gutter); top: calc(var(--top) + var(--w1) * 1.18 + var(--w2) * 1.12); font-size: 22px; }
+  .hero-line { left: var(--gutter); top: calc(var(--top) + var(--w1) * 1.18 + var(--w2) * 1.12 + 44px); right: var(--gutter); width: auto; font-size: 16px; }
+  .hero-side, .hero-spark-1, .hero-spark-3 { display: none; }
+  .hero-spark-2 { right: 8%; top: 46%; }
+  .hero-dots { -webkit-mask-image: radial-gradient(60% 40% at 70% 82%, #000 0%, transparent 100%); mask-image: radial-gradient(60% 40% at 70% 82%, #000 0%, transparent 100%); }
+  .hero-index { left: 0; right: 0; top: auto; bottom: 0; width: auto; padding: var(--s1) var(--gutter) var(--s2);
+    background: color-mix(in srgb, var(--black) 86%, transparent); border-top: 1px solid var(--rule); }
+  .hero-index-cap { text-align: left; padding: 0; }
+  .hero-index ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s3); padding: 0; border: 0; }
+  .hero-row { justify-content: flex-start; flex-direction: row-reverse; font-size: 22px; min-height: 44px; align-items: center; }
+  .hero-spark-1 { display: none; }
+  .hero-row-note { text-align: left; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-name.is-ringing .hero-echo-1, .hero-name.is-ringing .hero-echo-2, .hero-name.is-ringing .hero-crisp { animation: none; }
+}

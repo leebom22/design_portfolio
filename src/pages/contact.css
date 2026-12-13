@@ -1,0 +1,87 @@
+/* Contact: the ways to reach her on the left, a swinging backstage pass on the right. Tokens only. */
+.ct { position: relative; min-height: 100svh; overflow: hidden; isolation: isolate; background: var(--black); color: var(--ink); }
+.ct-paper { position: absolute; inset: -12px; z-index: -1; background: url('/hero/paper.webp') center / cover; }
+.ct-paper::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 50%, transparent 50%, color-mix(in srgb, var(--black) 80%, transparent) 100%); }
+.ct-inner { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--s5); min-height: 100svh;
+  max-width: calc(var(--content) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+.ct-copy { align-self: center; padding: calc(64px + var(--s6)) 0 var(--s6); }
+.ct-kicker { margin: 0 0 var(--s2); font-size: clamp(20px, 2vw, 30px); font-weight: 500; color: var(--red); transform: skewX(-12deg); transform-origin: 0 100%; }
+.ct-title { position: relative; margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(48px, 7vw, 110px); line-height: 1.2; transform: skewX(-8deg); transform-origin: 0 100%; }
+.ct-title > span:last-child { position: relative; }
+.ct-echo { position: absolute; left: 0; top: 0; transform: translate(.05em, .13em); opacity: .45; filter: blur(12px); }
+.ct-lead { margin: var(--s3) 0 0; font-size: clamp(18px, 1.5vw, 22px); color: var(--quiet); max-width: 34ch; }
+
+.ct-ways { list-style: none; margin: var(--s5) 0 var(--s4); padding: 0; border-top: 2px solid var(--ink); }
+.ct-ways li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) auto; align-items: center; gap: var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.ct-way-label { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: var(--quiet); }
+.ct-way-value { font-family: var(--font-display); font-size: clamp(16px, 1.9vw, 26px); line-height: 1.3; color: var(--ink); text-decoration: none; overflow-wrap: anywhere;
+  transition: color var(--beat-1-16) var(--ease-out); }
+.ct-ways li:first-child .ct-way-value { color: var(--red); }
+.ct-way-value:hover, .ct-way-value:focus-visible { color: var(--red); outline: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.ct-copy-btn { min-height: 36px; padding: 0 var(--s1); border: 1px solid var(--rule); background: transparent; color: var(--ink); cursor: pointer;
+  font: 700 11px/1 var(--font-text); letter-spacing: .12em; text-transform: uppercase; }
+.ct-copy-btn:hover, .ct-copy-btn:focus-visible { border-color: var(--ink); background: var(--ink); color: var(--black); outline: none; }
+.ct-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s2); border: 1px solid var(--ink); color: var(--ink); text-decoration: none;
+  font: 700 13px/1 var(--font-text); letter-spacing: .1em; text-transform: uppercase; }
+.ct-btn-red { background: var(--red); border-color: var(--red); color: var(--white); }
+.ct-btn-red:hover, .ct-btn-red:focus-visible { background: var(--white); border-color: var(--white); color: var(--black); outline: none; }
+.ct-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- The pass ---------- */
+.ct-stage { position: relative; min-height: 100svh; }
+.ct-rig { position: absolute; left: 50%; top: -40px; width: 320px; margin-left: -160px; transform-origin: 50% 0; will-change: transform;
+  display: flex; flex-direction: column; align-items: center; }
+.ct-strap { width: 34px; height: calc(38svh + 40px); background: var(--red); overflow: hidden; position: relative;
+  background-image: repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--black) 14%, transparent) 3px 4px);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--white) 18%, transparent), inset -2px 0 0 color-mix(in srgb, var(--black) 25%, transparent); }
+.ct-strap span { position: absolute; left: 50%; top: 0; writing-mode: vertical-rl; transform: translateX(-50%); white-space: nowrap;
+  font: 800 11px/34px var(--font-text); letter-spacing: .2em; text-transform: uppercase; color: var(--white); }
+.ct-clip { width: 26px; height: 34px; margin-top: -4px; border: 3px solid color-mix(in srgb, var(--white) 75%, var(--black)); border-radius: 6px 6px 10px 10px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--white) 50%, var(--black)), var(--white), color-mix(in srgb, var(--white) 45%, var(--black))); }
+.ct-pass { position: relative; width: 300px; height: 440px; margin-top: -6px; cursor: grab; touch-action: none; transform-style: preserve-3d;
+  transition: transform var(--beat-1) var(--ease-pluck); outline: none; user-select: none; }
+.ct-rig.is-held .ct-pass { cursor: grabbing; }
+.ct-pass.is-flipped { transform: rotateY(180deg); }
+.ct-pass:focus-visible .ct-face { outline: 3px solid var(--red); outline-offset: 6px; }
+.ct-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
+  background: var(--white); color: var(--black); border-radius: 16px; padding: 22px 20px 18px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--white) 22%, transparent), 0 30px 60px color-mix(in srgb, var(--black) 75%, transparent); }
+.ct-face::before { content: ''; position: absolute; left: 50%; top: 8px; width: 46px; height: 8px; margin-left: -23px; border-radius: 4px; background: color-mix(in srgb, var(--black) 75%, var(--white)); }
+.ct-back { transform: rotateY(180deg); }
+.ct-band { display: flex; justify-content: space-between; align-items: baseline; margin: 8px -20px 0; padding: 10px 20px; background: var(--red); color: var(--white); }
+.ct-band span:first-child { font-family: var(--font-display); font-size: 22px; line-height: 1.2; text-transform: uppercase; }
+.ct-band-n { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.ct-band-back { background: var(--black); }
+.ct-photo { width: 58%; aspect-ratio: 1; overflow: hidden; transform: rotate(-2deg); border: 4px solid var(--black); margin-top: 4px; }
+.ct-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; pointer-events: none; }
+.ct-name { margin: 4px 0 0; font-family: var(--font-display); font-size: 26px; line-height: 1.2; }
+.ct-role { margin: 0; color: var(--red); font-weight: 600; font-size: 18px; transform: skewX(-12deg); transform-origin: 0 100%; }
+.ct-meta { margin: 0; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--grey-on-white); }
+.ct-barcode { margin-top: auto; display: flex; gap: 2px; height: 36px; overflow: hidden; }
+.ct-barcode i { flex: none; background: var(--black); }
+.ct-sheen { position: absolute; inset: -20%; pointer-events: none; mix-blend-mode: screen; opacity: .55;
+  background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--white) 75%, transparent) 48%, transparent 58%);
+  transform: translateX(calc(var(--tilt, 0) * 220%)); }
+.ct-back-list { margin: 10px 0 0; display: grid; gap: 12px; }
+.ct-back-list div { border-bottom: 1px dashed color-mix(in srgb, var(--black) 30%, transparent); padding-bottom: 8px; }
+.ct-back-list dt { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: var(--red); }
+.ct-back-list dd { margin: 2px 0 0; font-family: var(--font-display); font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.ct-back-note { margin: auto 0 0; font-weight: 700; font-size: 14px; line-height: 1.4; transform: skewX(-8deg); transform-origin: 0 100%; }
+.ct-hint { position: absolute; left: 0; right: 0; bottom: var(--s4); margin: 0; text-align: center; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; color: var(--quiet); }
+
+@media (max-width: 900px) {
+  .ct-inner { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ct-copy { padding: calc(64px + var(--s5)) 0 var(--s4); }
+  .ct-stage { order: 0; margin-top: var(--s2); }
+  .ct-strap { height: 130px; }
+  .ct-stage { min-height: 600px; }
+  .ct-rig { width: 260px; margin-left: -130px; }
+  .ct-pass { width: 250px; height: 380px; }
+  .ct-face { padding: 20px 16px 14px; gap: 8px; }
+  .ct-band { margin-inline: -16px; padding-inline: 16px; }
+  .ct-name { font-size: 22px; }
+  .ct-hint { bottom: 0; }
+  .ct-ways li { grid-template-columns: minmax(0, 1fr) auto; }
+  .ct-way-label { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .ct-pass { transition: none; } }

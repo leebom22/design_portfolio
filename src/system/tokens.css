@@ -1,0 +1,77 @@
+/*
+ * Design tokens for the portfolio. Every colour, size, space and timing used by the
+ * new pages comes from here. If a value is not in this file, it should not be in a page.
+ * The written rules behind these values live in DESIGN.md at the project root.
+ */
+:root {
+  /* Colour: three colours, two surfaces. Red is sampled from Bomyung's own bass. */
+  --black: #0d0c0c;
+  --white: #ffffff;
+  --red: #d9252e;           /* 4.69:1 on white (any size). 3.96:1 on black: large text and marks only */
+  --red-lit: #f2343e;       /* small red text on black: 4.95:1 */
+
+  /* Quiet tones, derived from the two surfaces for secondary text and rules */
+  --grey-on-black: #a8a29c; /* 7.7:1 on black */
+  --grey-on-white: #66605a; /* 5.9:1 on white */
+  --rule-on-black: #ffffff24;
+  --rule-on-white: #0d0c0c1f;
+
+  /* Utility tones */
+  --img-bg: #f2f2f2;        /* behind images while they load */
+  --misregister: #2a6bff;   /* the blue half of the static colour split, used for a few frames only */
+  --static-grey: #6e6a66;   /* tape-cut noise base */
+
+  /* Type families */
+  --font-display: 'Boldonse', 'Arial Black', Impact, sans-serif;
+  --font-text: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Type scale: six steps, each a role. Boldonse ships one weight only. */
+  --display-size: clamp(60px, 16vw, 230px);  /* the name on the hero: Boldonse is narrow, so it can fill the width */
+  --display-leading: 1.04;
+  --title-size: clamp(40px, 6.4vw, 96px);      /* page and project titles */
+  --title-leading: 1.12;
+  --mark-size: clamp(24px, 2.8vw, 40px);       /* setlist rows, section words, big numbers */
+  --mark-leading: 1.15;
+  --lead-size: 22px;                           /* the one sentence that carries a section */
+  --lead-leading: 1.4;
+  --body-size: 17px;
+  --body-leading: 1.6;
+  --small-size: 14px;                          /* captions, facts row, menu */
+  --small-leading: 1.45;
+  --measure: 66ch;                             /* longest body line */
+
+  /* Space: 8px steps */
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 32px;
+  --s5: 48px;
+  --s6: 64px;
+  --s7: 96px;
+  --s8: 144px;
+  --gutter: clamp(18px, 4vw, 56px);            /* page side margin */
+  --content: 1240px;                           /* widest content box */
+
+  /* Shape */
+  --radius: 0px;                               /* posters have square corners */
+
+  /* Time: one tempo for the whole site, 120 BPM, one beat = 500ms */
+  --bpm: 120;
+  --beat: 500ms;
+  --beat-1-16: 125ms;  /* hover feedback: colour swap, underline */
+  --beat-1-8: 250ms;   /* small UI: menu, image grow */
+  --beat-1-4: 375ms;   /* exits of beat-long moves */
+  --beat-1: 500ms;     /* page change, a record leaving its sleeve */
+
+  /* Curves: ordinary UI eases out; signature moments settle like a plucked string */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-pluck: linear(0, 0.1, 0.316, 0.557, 0.767, 0.923, 1.02, 1.07, 1.084, 1.076, 1.058, 1.038, 1.02, 1.007, 0.999, 0.994, 0.993, 0.994, 0.995, 0.997, 0.998, 0.999, 1, 1, 1);
+
+  /* Texture */
+  --grain-opacity: 0.06;
+}
+
+/* Browsers without linear() fall back to a gentle overshoot */
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root { --ease-pluck: cubic-bezier(0.3, 1.35, 0.5, 1); }
+}

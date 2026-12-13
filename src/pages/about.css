@@ -1,0 +1,112 @@
+/* About: a poster, a mixing desk, and liner notes, on the same creased black paper as the home page. Tokens only. */
+.ab { background: var(--black); color: var(--ink); }
+
+/* ---------- 1. Poster ---------- */
+.ab-poster { position: relative; min-height: 100svh; overflow: hidden; isolation: isolate; display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--s6); align-items: center;
+  padding: calc(64px + var(--s5)) var(--gutter) var(--s6); }
+.ab-paper { position: absolute; inset: -12px; z-index: -1; background: url('/hero/paper.webp') center / cover; }
+.ab-paper::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 50%, transparent 50%, color-mix(in srgb, var(--black) 80%, transparent) 100%); }
+.ab-kicker { margin: 0 0 var(--s2); font-size: clamp(22px, 2.2vw, 32px); font-weight: 500; color: var(--red); transform: skewX(-12deg); transform-origin: 0 100%; }
+.ab-title { position: relative; margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(48px, 8.2vw, 128px); line-height: 1.42;
+  transform: skewX(-8deg); transform-origin: 0 100%; }
+.ab-title > span:last-child { position: relative; }
+.ab-echo { position: absolute; left: 0; top: 0; transform: translate(.05em, .13em); opacity: .45; filter: blur(12px); }
+.ab-lead { margin: var(--s4) 0 0; max-width: 36ch; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.5; color: var(--white); font-weight: 500; }
+.ab-lead b { color: var(--red-lit); font-weight: 700; }
+.ab-small { margin: var(--s3) 0 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; color: var(--quiet); }
+
+.ab-print { position: relative; margin: 0; justify-self: center; width: min(100%, 520px); transform: rotate(2.2deg);
+  box-shadow: 0 30px 60px color-mix(in srgb, var(--black) 70%, transparent); }
+.ab-print img { display: block; width: 100%; height: auto; }
+.ab-tape { position: absolute; z-index: 2; width: 30%; height: 32px; background: color-mix(in srgb, var(--white) 55%, transparent); mix-blend-mode: screen; }
+.ab-tape-1 { left: -8%; top: 4%; transform: rotate(-38deg); }
+.ab-tape-2 { right: -7%; bottom: 6%; transform: rotate(-30deg); }
+.ab-marks { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--red); stroke-linecap: round; }
+/* Stroke width is in the drawing's own units (100 across), so it scales with the print. No non-scaling stroke:
+   it breaks the pathLength dash used for the draw-on. */
+.ab-marks path { stroke-width: .7; stroke-linejoin: round; }
+.motion-ok .ab-marks path { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: ab-draw calc(var(--beat-1) * 2) var(--ease-out) forwards; }
+.motion-ok .ab-marks .ab-arrow { animation-duration: var(--beat-1); animation-delay: calc(var(--beat-1) * 1.8); }
+.motion-ok .ab-marks .ab-arrow-head { animation-duration: var(--beat-1-4); animation-delay: calc(var(--beat-1) * 2.7); }
+.motion-ok .ab-marks .ab-underline { animation-delay: calc(var(--beat-1) * 3); }
+@keyframes ab-draw { to { stroke-dashoffset: 0; } }
+.ab-note { position: absolute; z-index: 2; margin: 0; color: var(--red); font-size: clamp(16px, 1.5vw, 22px); font-weight: 600; transform: skewX(-12deg); white-space: nowrap; }
+.ab-note-1 { right: -4%; top: -7%; transform: rotate(-6deg) skewX(-12deg); }
+.ab-note-2 { left: 4%; bottom: -10%; color: var(--white); }
+.ab-spark { position: absolute; z-index: 1; width: clamp(28px, 3vw, 48px); right: 8%; bottom: 14%; fill: var(--red); }
+.motion-ok .ab-spark { animation: twinkle calc(var(--beat-1) * 8) ease-in-out infinite; }
+
+/* ---------- 2. Mixing desk ---------- */
+.ab-desk-wrap { padding: var(--s7) var(--gutter); max-width: calc(var(--content) + 2 * var(--gutter)); margin: 0 auto; }
+.ab-desk-head { display: flex; justify-content: space-between; align-items: end; gap: var(--s3); flex-wrap: wrap; margin-bottom: var(--s4); }
+.ab-h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(36px, 5vw, 76px); line-height: 1.2; transform: skewX(-8deg); transform-origin: 0 100%; }
+.ab-desk-lead { margin: 0; max-width: 34ch; color: var(--quiet); }
+.ab-desk { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--s3);
+  background: color-mix(in srgb, var(--black) 86%, var(--white)); border: 1px solid var(--rule); padding: var(--s3);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--white) 10%, transparent) inset; }
+.ab-strips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s1); }
+.ab-strip { display: grid; grid-template-rows: auto 1fr auto; gap: var(--s2); justify-items: center; padding: var(--s2) var(--s1);
+  background: color-mix(in srgb, var(--black) 94%, var(--white)); border: 1px solid transparent; transition: border-color var(--beat-1-16) var(--ease-out); }
+.ab-strip.is-active { border-color: var(--red); }
+.ab-strip-name { width: 100%; min-height: 40px; border: 1px solid var(--rule); background: transparent; color: var(--ink); cursor: pointer;
+  font: 800 13px/1 var(--font-text); letter-spacing: .12em; text-transform: uppercase; transition: background-color var(--beat-1-16) var(--ease-out); }
+.ab-strip.is-active .ab-strip-name { background: var(--red); border-color: var(--red); color: var(--white); }
+.ab-strip-name:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+.ab-strip-body { display: flex; gap: var(--s1); align-items: stretch; height: 260px; }
+.ab-meter { display: flex; flex-direction: column-reverse; gap: 3px; width: 10px; }
+.ab-meter i { flex: 1; background: color-mix(in srgb, var(--white) 8%, transparent); }
+.ab-meter i.on { background: var(--white); }
+.ab-meter i.on.hot { background: var(--red); }
+.motion-ok .ab-meter i.peak { animation: ab-peak calc(var(--beat-1) / 2) steps(2, end) infinite; }
+@keyframes ab-peak { 50% { opacity: .35; } }
+.ab-fader { writing-mode: vertical-lr; direction: rtl; width: 44px; height: 100%; margin: 0; background: transparent; cursor: ns-resize; appearance: none; -webkit-appearance: none; }
+.ab-fader::-webkit-slider-runnable-track { width: 6px; background: var(--black); border: 1px solid var(--rule); }
+.ab-fader::-moz-range-track { width: 6px; background: var(--black); border: 1px solid var(--rule); }
+.ab-fader::-webkit-slider-thumb { -webkit-appearance: none; width: 40px; height: 22px; margin-left: -18px; background: linear-gradient(var(--white) 0 45%, var(--red) 45% 55%, var(--white) 55%); border: 1px solid var(--black); box-shadow: 0 4px 10px color-mix(in srgb, var(--black) 70%, transparent); }
+.ab-fader::-moz-range-thumb { width: 40px; height: 22px; border-radius: 0; background: linear-gradient(var(--white) 0 45%, var(--red) 45% 55%, var(--white) 55%); border: 1px solid var(--black); }
+.ab-fader:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.ab-strip-val { font-family: var(--font-display); font-size: 14px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+
+.ab-display { position: relative; padding: var(--s3); background: var(--black); border: 1px solid var(--rule); display: grid; align-content: start; gap: var(--s2); min-height: 100%; }
+.ab-display::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, color-mix(in srgb, var(--black) 60%, transparent) 2px 3px); }
+.ab-display-ch { margin: 0; font-size: 11px; letter-spacing: .18em; font-weight: 700; color: var(--red); }
+.ab-display-line { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(24px, 2.4vw, 36px); line-height: 1.25; }
+.motion-ok .ab-display-line { animation: jitter var(--beat-1-8) steps(1, end) 1; }
+.ab-display-notes { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s1); }
+.ab-display-notes li { position: relative; padding-left: var(--s2); color: var(--quiet); line-height: 1.55; }
+.ab-display-notes li::before { content: ''; position: absolute; left: 0; top: .6em; width: 8px; height: 2px; background: var(--red); }
+.ab-btn { position: relative; z-index: 1; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s2); border: 1px solid var(--ink); color: var(--ink); text-decoration: none;
+  font: 700 13px/1 var(--font-text); letter-spacing: .1em; text-transform: uppercase;
+  transition: background-color var(--beat-1-16) var(--ease-out), color var(--beat-1-16) var(--ease-out), border-color var(--beat-1-16) var(--ease-out); }
+.ab-btn:hover, .ab-btn:focus-visible { background: var(--ink); color: var(--black); outline: none; }
+.ab-btn-red { background: var(--red); border-color: var(--red); color: var(--white); }
+.ab-btn-red:hover, .ab-btn-red:focus-visible { background: var(--white); border-color: var(--white); color: var(--black); }
+
+/* ---------- 3. Liner notes ---------- */
+.ab-liner { padding: var(--s7) var(--gutter) var(--s8); max-width: calc(var(--content) + 2 * var(--gutter)); margin: 0 auto; border-top: 1px solid var(--rule); }
+.ab-liner-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); margin-top: var(--s4); }
+.ab-h3 { margin: var(--s4) 0 var(--s2); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; color: var(--red); }
+.ab-liner-cols > div > .ab-h3:first-child { margin-top: 0; }
+.ab-credits { margin: 0; display: grid; gap: var(--s2); }
+.ab-credits div { display: grid; gap: 2px; border-bottom: 1px dotted var(--rule); padding-bottom: var(--s1); }
+.ab-credits dt { font-weight: 700; }
+.ab-credits dd { margin: 0; color: var(--quiet); line-height: 1.5; }
+.ab-end { display: flex; gap: var(--s1); flex-wrap: wrap; margin-top: var(--s6); }
+
+@media (max-width: 1000px) {
+  .ab-poster { grid-template-columns: minmax(0, 1fr); }
+  .ab-print { width: min(88%, 460px); }
+  .ab-desk { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .ab-strips { gap: 4px; }
+  .ab-strip { padding: var(--s1) 2px; }
+  .ab-strip-name { font-size: 9px; letter-spacing: 0; padding: 0; }
+  .ab-strip-body { height: 200px; gap: 4px; }
+  .ab-meter { width: 6px; }
+  .ab-fader { width: 34px; }
+  .ab-liner-cols { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  .ab-note-2 { bottom: -12%; }
+}

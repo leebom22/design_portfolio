@@ -1,0 +1,87 @@
+/* System sheet layout. Uses tokens only. */
+.sys { min-height: 100vh; }
+.sys-band { padding: var(--s7) var(--gutter); }
+.sys-band > * { max-width: var(--content); margin-inline: auto; }
+.sys-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s4); align-items: baseline; margin-bottom: var(--s6); }
+
+/* Hero */
+.sys-hero > * { width: 100%; }
+.sys-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding-top: var(--s5); }
+.sys-hero .t-display { margin-block: var(--s5); }
+.sys-hero-foot { display: flex; justify-content: space-between; align-items: end; gap: var(--s4); flex-wrap: wrap; width: 100%; }
+.sys-hero-foot .t-lead { max-width: 30ch; }
+
+/* Buttons: square, text-only, inverted on hover */
+.sys-btn { font: 500 var(--small-size)/1 var(--font-text); padding: 12px 20px; min-height: 44px; border: 1px solid currentColor; background: none; color: inherit; cursor: pointer; border-radius: var(--radius);
+  transition: background-color var(--beat-1-16) var(--ease-out), color var(--beat-1-16) var(--ease-out); }
+.sys-btn-light:hover { background: var(--white); color: var(--black); }
+
+/* Colour */
+.sys-swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); margin-bottom: var(--s5); }
+.sys-swatch { margin: 0; display: grid; gap: var(--s2); }
+.sys-chip { display: block; aspect-ratio: 3 / 2; border: 1px solid var(--rule); }
+.sys-swatch figcaption { display: grid; gap: 2px; }
+.sys-surfaces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.sys-surface { padding: var(--s5) var(--s4); display: grid; gap: var(--s2); align-content: start; }
+.sys-surface-ruled { border: 1px solid var(--rule-on-white); }
+
+/* Type */
+.sys-scale { display: grid; }
+.sys-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: var(--s4); padding-block: var(--s4); border-top: 1px solid var(--rule); align-items: baseline; }
+.sys-row-meta { display: grid; gap: 2px; }
+
+/* The display sample sits in a narrow column, so it is shown at a smaller size */
+.sys-display-sample { font-size: clamp(56px, 9vw, 150px); }
+
+/* Space */
+.sys-space { display: grid; gap: var(--s2); }
+.sys-space-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: var(--s3); }
+.sys-space-bar { display: block; height: 12px; background: var(--black); max-width: 100%; }
+
+/* Tempo */
+.sys-tracks { display: grid; gap: var(--s3); }
+.sys-track { display: grid; grid-template-columns: 140px minmax(0, 1fr) minmax(0, 260px); gap: var(--s3); align-items: center; }
+.sys-lane { position: relative; height: 24px; container-type: inline-size; border-bottom: 1px solid var(--rule); }
+.sys-puck { position: absolute; left: 0; bottom: 0; width: 24px; height: 24px; background: var(--red);
+  animation-fill-mode: both; animation-iteration-count: 1; }
+.sys-tracks[data-run='0'] .sys-puck { animation: none; }
+.sys-puck-out { animation-name: travel; animation-timing-function: var(--ease-out); }
+.sys-puck-pluck { animation: travel var(--beat-1) var(--ease-pluck) both; }
+@keyframes travel { from { transform: translateX(0); } to { transform: translateX(calc(100cqi - 24px)); } }
+.sys-actions { display: flex; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s5); }
+.sys-static-stage { position: relative; margin-top: var(--s5); padding: var(--s5) 0; overflow: hidden; }
+.sys-static { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background:
+    repeating-linear-gradient(0deg, #ffffff1a 0 1px, transparent 1px 3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.2 -0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  animation: static-burst var(--beat-1-4) steps(6, end) 1 both; }
+.sys-static-stage:has(.sys-static) .t-title { animation: split var(--beat-1-4) steps(5, end) 1; }
+@keyframes split {
+  0%   { text-shadow: 6px 0 var(--red), -6px 0 var(--misregister); transform: translateX(-3px); }
+  50%  { text-shadow: -4px 0 var(--red), 4px 0 var(--misregister); transform: translateX(2px); }
+  100% { text-shadow: none; transform: none; }
+}
+
+/* Parts */
+.sys-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); margin-bottom: var(--s5); }
+.sys-fig { margin: 0; display: grid; gap: var(--s1); }
+.sys-img { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--black); }
+.sys-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sys-halftone img { filter: grayscale(1) contrast(1.6) brightness(1.1); }
+.sys-halftone::after { content: ''; position: absolute; inset: 0; mix-blend-mode: multiply;
+  background: radial-gradient(circle at center, transparent 0 1.1px, var(--white) 1.6px) 0 0 / 5px 5px; }
+.sys-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); margin: 0 0 var(--s5); padding-block: var(--s3); border-block: 1px solid var(--rule); }
+.sys-facts div { display: grid; gap: 4px; }
+.sys-facts dd { margin: 0; }
+.sys-setlist { list-style: none; margin: 0 0 var(--s2); padding: 0; border-top: 1px solid var(--rule); }
+.sys-setlist a { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); padding: var(--s3) var(--s2); color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule);
+  transition: background-color var(--beat-1-16) var(--ease-out), color var(--beat-1-16) var(--ease-out); }
+.sys-setlist a:hover, .sys-setlist a:focus-visible { background: var(--red); color: var(--white); }
+
+@media (max-width: 760px) {
+  .sys-head, .sys-row { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+  .sys-swatches, .sys-surfaces, .sys-parts { grid-template-columns: minmax(0, 1fr); }
+  .sys-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sys-track { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
+  .sys-setlist a { flex-direction: column; gap: 4px; }
+}
