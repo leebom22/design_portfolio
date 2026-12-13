@@ -82,13 +82,21 @@ function normalTex(w, h, height, strength) {
 export async function createBassScene(container, opts) {
   const {leaders, getRows, onHover = () => {}, onPick = () => {}, onPluck = () => {}, reduced = false} = opts
 
-  const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, powerPreference: 'high-performance'})
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+  /* Frame budget. On a high-density screen the canvas renders at 1.5x without multisampling:
+     the extra pixels already smooth the edges, and 2x plus 4x MSAA cost about twice as much for
+     no visible gain. Standard screens keep multisampling at 1x. If frames still run slow,
+     the resolution steps down (see governor below). */
+  const dense = window.devicePixelRatio >= 1.5
+  const tiers = dense ? [1.5, 1.25, 1] : [1, .85]
+  let tier = 0
+  const renderer = new THREE.WebGLRenderer({antialias: !dense, alpha: true, powerPreference: 'high-performance'})
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, tiers[0]))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.1
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.setClearColor(0x000000, 0)
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.autoUpdate = false   // the shadow pass runs every other frame; the bass moves too slowly to notice
   container.appendChild(renderer.domElement)
 
   const scene = new THREE.Scene()
@@ -98,7 +106,7 @@ export async function createBassScene(container, opts) {
   const key = new THREE.DirectionalLight(0xfff3e6, 1.45); key.position.set(-5, 7, 11); scene.add(key); scene.add(key.target)
   key.castShadow = true
   const big = renderer.capabilities.maxTextureSize >= 4096 && window.innerWidth > 760
-  key.shadow.mapSize.set(big ? 3072 : 2048, big ? 3072 : 2048)
+  key.shadow.mapSize.set(big ? 2048 : 1536, big ? 2048 : 1536)
   Object.assign(key.shadow.camera, {left: -9, right: 9, top: 9, bottom: -9, near: .5, far: 40})
   key.shadow.camera.updateProjectionMatrix()
   key.shadow.bias = -.0004; key.shadow.normalBias = .012; key.shadow.radius = 3
@@ -289,7 +297,7 @@ export async function createBassScene(container, opts) {
   bass.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true } })
 
   /* Static pass, drawn only while a pluck is breaking up the picture */
-  const rt = new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType, samples: 4})
+  const rt = new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType, samples: dense ? 0 : 4})
   const quadMat = glitchMaterial()
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), quadMat); quad.frustumCulled = false
   const quadScene = new THREE.Scene(); quadScene.add(quad)
@@ -421,9 +429,21 @@ export async function createBassScene(container, opts) {
   }
 
   /* Loop: runs only while the hero is on screen and the tab is visible */
-  const started = performance.now(); let raf = 0, running = false
+  const started = performance.now(); let raf = 0, running = false, frame = 0, lastDraw = 0
+  /* Governor: if the average frame takes longer than 22 ms over a second, drop one resolution step. */
+  const times = []; let settleUntil = performance.now() + 1500
+  function govern(now, dt) {
+    if (now < settleUntil || dt > 250) return
+    times.push(dt); if (times.length < 45) return
+    const avg = times.reduce((a, b) => a + b, 0) / times.length; times.length = 0
+    if (avg > 22 && tier < tiers.length - 1) {
+      tier++; renderer.setPixelRatio(Math.min(window.devicePixelRatio, tiers[tier])); layout()
+      settleUntil = now + 1000
+    }
+  }
   function draw(now) {
     const t = (now - started) / 1000
+    if (frame++ % 2 === 0) renderer.shadowMap.needsUpdate = true
     if (!reduced) {
       look.x += (look.tx - look.x) * .04; look.y += (look.ty - look.y) * .04
       scrollP += (Math.min(1.2, Math.max(0, window.scrollY / Math.max(1, Hh))) - scrollP) * .12
@@ -445,8 +465,14 @@ export async function createBassScene(container, opts) {
     } else renderer.render(scene, camera)
     bass.updateMatrixWorld(); updateSegs(); placeLeaders(getRows())
   }
-  const loop = now => { draw(now); raf = requestAnimationFrame(loop) }
-  const start = () => { if (!running) { running = true; raf = requestAnimationFrame(loop) } }
+  /* Never more than about 60 frames a second, even on 120 Hz screens */
+  const loop = now => {
+    raf = requestAnimationFrame(loop)
+    if (now - lastDraw < 15) return
+    const dt = now - lastDraw; lastDraw = now
+    draw(now); govern(now, dt)
+  }
+  const start = () => { if (!running) { running = true; lastDraw = performance.now(); times.length = 0; settleUntil = lastDraw + 1000; raf = requestAnimationFrame(loop) } }
   const stop = () => { running = false; cancelAnimationFrame(raf) }
   let visible = true
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; visible && !document.hidden ? start() : stop() })
