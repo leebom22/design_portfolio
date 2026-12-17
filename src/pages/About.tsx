@@ -8,7 +8,7 @@ import './about.css'
  * 2. A mixing desk: five sides of how she works. Push a fader up and that side gets louder;
  *    its notes, with the proof from her projects, show on the display.
  * 3. Liner notes: credits, places, instruments (tools), in the voice of a record sleeve.
- * Every fact comes from her resume (v18) or what she has said. No music biography.
+ * Every fact comes from her resume (v19) or what she has said. No music biography.
  */
 type Channel = {id: string; name: string; line: string; notes: string[]; link: {to: string; label: string}}
 

@@ -9,7 +9,7 @@ import './contact.css'
  */
 const SCHOOL = 'blee38@uw.edu'
 const PERSONAL = 'bomykor@gmail.com'
-const LINKEDIN = 'https://www.linkedin.com/in/bomyung-lee-60a48b256'
+const LINKEDIN = 'https://www.linkedin.com/in/bomyung-lee'
 const INSTAGRAM = 'https://www.instagram.com/cherrybombom_23/'
 
 const ways = [
